@@ -17,6 +17,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 
 import { z } from "zod"
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form"
+import { PasswordInput } from "../ui/password-input"
 
 const signUpSchema = z.object({
   name: z.string().min(2),
@@ -42,6 +43,7 @@ export default function SignUpCard() {
 
     const handleSubmit = (data: z.infer<typeof signUpSchema>) => {
         console.log(data)
+
     }
 
   return (
@@ -91,7 +93,7 @@ export default function SignUpCard() {
                     <FormItem>
                       <FormLabel>Password</FormLabel>
                       <FormControl>
-                        <Input type="password" {...field} />
+                        <PasswordInput {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -104,7 +106,7 @@ export default function SignUpCard() {
                     <FormItem>
                       <FormLabel>Confirm Password</FormLabel>
                       <FormControl>
-                        <Input type="password" {...field} />
+                        <PasswordInput {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

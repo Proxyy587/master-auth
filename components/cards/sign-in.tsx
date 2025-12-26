@@ -9,13 +9,12 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import Link from "next/link"
 
 import { z } from "zod"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form"
+import { PasswordInput } from "../ui/password-input"
 
 const signInSchema = z.object({
   email: z.string().email(),
@@ -69,7 +68,7 @@ export default function SignInCard() {
                         <FormItem>
                             <FormLabel>Password</FormLabel>
                             <FormControl>
-                                <Input type="password" {...field} />
+                                <PasswordInput {...field} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>
