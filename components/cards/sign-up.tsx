@@ -9,8 +9,6 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import Link from "next/link"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 
@@ -18,6 +16,11 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form"
 import { PasswordInput } from "../ui/password-input"
+import { authClient } from "@/lib/auth-client"
+import { toast } from "sonner"
+import { useState } from "react"
+import { Loader2 } from "lucide-react"
+import { useRouter } from "next/navigation"
 
 const signUpSchema = z.object({
   name: z.string().min(2),
@@ -31,6 +34,8 @@ const signUpSchema = z.object({
 
 export default function SignUpCard() {
 
+    const [loading, setLoading] = useState(false)
+    const router = useRouter()
     const form = useForm<z.infer<typeof signUpSchema>>({
         resolver: zodResolver(signUpSchema),
         defaultValues: {
@@ -41,9 +46,32 @@ export default function SignUpCard() {
         },
     })
 
-    const handleSubmit = (data: z.infer<typeof signUpSchema>) => {
-        console.log(data)
+    const handleSubmit = async (data: z.infer<typeof signUpSchema>) => {
+      try {
+        setLoading(true)
+        const resp = await authClient.signUp.email({
+          email: data.email,
+          password: data.password,
+          name: data.name,
+        })
 
+        if (resp.error) {
+          toast.error(resp.error.message as string)
+        }
+
+        if (resp.data) {        
+          form.reset()
+          toast.success("Account created successfully")
+          router.push("/auth/profile")
+        }
+
+
+      } catch (error) {
+        toast.error("An error occurred while creating your account")
+        console.error(error)
+      } finally {
+        setLoading(false)
+      }
     }
 
   return (
@@ -117,8 +145,8 @@ export default function SignUpCard() {
         
       </CardContent>
       <CardFooter className="flex-col gap-2">
-        <Button type="submit" className="w-full">
-          Sign Up
+        <Button type="submit" className="w-full" disabled={loading}>
+          {loading ? <Loader2 className="size-4 animate-spin" /> : "Create Account"}
         </Button>
         <Button variant="outline" className="w-full">
           Sign Up with Google

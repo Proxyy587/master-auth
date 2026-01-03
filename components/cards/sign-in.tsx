@@ -15,6 +15,11 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form"
 import { PasswordInput } from "../ui/password-input"
+import { authClient } from "@/lib/auth-client"
+import {toast} from "sonner"
+import { useState } from "react"
+import { Loader2 } from "lucide-react"
+import { useRouter } from "next/navigation"
 
 const signInSchema = z.object({
   email: z.string().email(),
@@ -22,7 +27,8 @@ const signInSchema = z.object({
 })
 
 export default function SignInCard() {
-
+  const [loading,setLoading] = useState(false);
+  const router = useRouter()
     const form = useForm<z.infer<typeof signInSchema>>({
         resolver: zodResolver(signInSchema),
         defaultValues: {
@@ -31,8 +37,28 @@ export default function SignInCard() {
         },
     })
 
-    const handleSubmit = (data: z.infer<typeof signInSchema>) => {
-        console.log(data)
+    const handleSubmit = async (data: z.infer<typeof signInSchema>) => {
+      try {
+        setLoading(true)
+        const resp = await authClient.signIn.email({
+          email: data.email,
+          password: data.password,
+        })
+
+        if (resp.error) {
+          toast.error(resp.error.message as string)
+        }
+
+        if (resp.data) {
+          toast.success("Logged in successfully")
+          router.push("/auth/profile")
+        }
+      } catch (error) {
+        toast.error("An error occurred while logging in")
+        console.error(error)
+      } finally { 
+        setLoading(false)
+      }
     }
 
   return (
@@ -78,8 +104,8 @@ export default function SignInCard() {
           </div>
       </CardContent>
       <CardFooter className="flex-col gap-2">
-        <Button type="submit" className="w-full">
-          Login
+        <Button type="submit" className="w-full" disabled={loading}>
+          {loading ? <Loader2 className="size-4 animate-spin" /> : "Login"}
         </Button>
         <Button variant="outline" className="w-full">
           Login with Google
